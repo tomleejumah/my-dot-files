@@ -180,8 +180,17 @@ local term_manager = require("core.term_manager")
 vim.keymap.set("n", "<leader>tt", term_manager.prompt_terminal, { noremap = true, silent = true })
 
 -- ESC in terminal mode → exit + focus NvimTree
+vim.keymap.set("t", "<Esc>", "<C-\\><C-n>", { noremap = true, silent = true })
+vim.keymap.set("t", "jk", "<C-\\><C-n>", opts)
+
 --vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], { noremap = true })
-vim.keymap.set("t", "<Esc>", function()
+--[[ vim.keymap.set("t", "<Esc>", function()
 	vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-\\><C-n>", true, false, true), "n", false)
 	vim.defer_fn(term_manager.focus_nvim_tree, 100)
-end, { noremap = true, silent = true })
+end, { noremap = true, silent = true }) ]]
+
+-- Navigate windows directly from Terminal mode using Alt + h/j/k/l
+vim.keymap.set("t", "<A-h>", "<C-\\><C-n><C-w>h", opts)
+vim.keymap.set("t", "<A-j>", "<C-\\><C-n><C-w>j", opts)
+vim.keymap.set("t", "<A-k>", "<C-\\><C-n><C-w>k", opts)
+vim.keymap.set("t", "<A-l>", "<C-\\><C-n><C-w>l", opts)

@@ -63,7 +63,8 @@ alias l="ls -CF"     # Multi-column layout
 
 #shortcuts
 alias studio="android-studio &>/dev/null &"
-alias gc="git commit -m"
+alias gc="git clone"
+alias gm="git commit -m"
 alias gb="git branch"
 alias gp="git push"
 alias ga="git add ."
@@ -134,3 +135,5 @@ if [[ -f "$HOME/.config/secrets/env" ]]; then
 fi
 alias config="git --git-dir=$HOME/.dotfiles --work-tree=$HOME"
 export PATH="$HOME/.cargo/bin:$PATH"
+export JAVA_HOME=/opt/android-studio/jbr
+export PATH=$JAVA_HOME/bin:$PATH
