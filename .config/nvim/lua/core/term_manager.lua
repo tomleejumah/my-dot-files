@@ -38,8 +38,7 @@ function M.prompt_terminal()
 	table.insert(prompt_lines, "M: Minimise terminal")
 
 	-- Display all at once, then prompt
-	print(table.concat(prompt_lines, "\n"))
-	local input = vim.fn.input(": ")
+    local input = vim.fn.input(table.concat(prompt_lines, "\n") .. "\n: ")
 
 	if input:upper() == "N" then
 		for _, win in ipairs(vim.api.nvim_list_wins()) do

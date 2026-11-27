@@ -155,17 +155,17 @@ vim.keymap.set("v", "<leader>/", "gcA", { remap = true })
 -- Persistence.nvim keymaps (session management)
 
 -- Restore session
-vim.keymap.set("n", "<C-p>s", function()
+vim.keymap.set("n", "<leader>ps", function()
 	require("persistence").load()
 end, { desc = "Restore Session" })
 
 -- Restore last session
-vim.keymap.set("n", "<C-p>l", function()
+vim.keymap.set("n", "<leader>pl", function()
 	require("persistence").load({ last = true })
 end, { desc = "Restore Last Session" })
 
 -- Don't save current session
-vim.keymap.set("n", "<C-p>d", function()
+vim.keymap.set("n", "<leader>pd", function()
 	require("persistence").stop()
 end, { desc = "Don't Save Current Session" })
 
