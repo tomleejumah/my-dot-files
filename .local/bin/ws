@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# usage: ws go|move N   (N = 1..10)
+# Every monitor gets its own block of 10 workspaces, ordered left to right:
+# leftmost = 1-10, next = 11-20, next = 21-30 ...
+action=$1; n=$2
+idx=$(hyprctl monitors -j | jq 'sort_by(.x) | map(.focused) | index(true) // 0')
+ws=$(( idx * 10 + n ))
+case $action in
+  go)   hyprctl dispatch "hl.dsp.focus({ workspace = $ws })" ;;
+  move) hyprctl dispatch "hl.dsp.window.move({ workspace = $ws })" ;;
+esac

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Focus (and warp cursor to) the next monitor, left to right, wrapping around.
+next=$(hyprctl monitors -j | jq -r 'sort_by(.x) | map(.name) as $n | (map(.focused) | index(true)) as $i | $n[($i + 1) % ($n | length)]')
+hyprctl dispatch "hl.dsp.focus({ monitor = \"$next\" })"

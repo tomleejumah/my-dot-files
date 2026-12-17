@@ -1,23 +1,24 @@
--- Converted from hyprlang (0.54-) to Lua (0.55+)
+-- Hyprland config (Lua, 0.55+)
 -- https://wiki.hypr.land/Configuring/Start/
+
+local bin = os.getenv("HOME") .. "/.local/bin/"
 
 ------------------
 ---- MONITORS ----
 ------------------
-hl.monitor({
-    output   = "eDP-1",
-    mode     = "preferred",
-    position = "auto",
-    scale    = 1.0,
-})
--- hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 0.83333 })
+-- Laptop screen is always the left-most, at 0x0.
+hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1.0 })
+-- Any external display (HDMI, DP, USB-C, whatever port name) is placed to the right
+-- automatically. To put externals on the LEFT instead, set eDP-1 position to "1920x0"
+-- and use position = "auto-left" below.
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.0 })
 
 ---------------------
 ---- MY PROGRAMS ----
 ---------------------
 local terminal    = "kitty"
-local fileManager  = "nautilus"
-local menu         = "wofi --show drun"
+local fileManager = "nautilus"
+local menu        = "wofi --show drun"
 
 -------------------
 ---- AUTOSTART ----
@@ -27,12 +28,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprpaper")
-    -- hl.exec_cmd("clipse -listen")
-    -- hl.exec_cmd("hyprlock")
 
     -- sunrise-sunset night light
     hl.exec_cmd("wlsunset -l -1.3 -L 36.8 -t 4000 -T 6500")
-    hl.exec_cmd("timedatectl set-ntp true")
 
     -- clipboard history
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
@@ -42,14 +40,6 @@ end)
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
 -------------------------------
---[[ hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24") ]]
---[[ h1.config({
-    "XCURSOR_THEME","Adwaita",
-    "XCURSOR_SIZE","24",
-    "HYPRCURSOR_THEME","Adwaita",
-    "HYPRCURSOR_SIZE","24",
-}) ]]
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_THEME", "Adwaita")
@@ -60,7 +50,6 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -----------------------
 hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
 hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
-hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
 
 -----------------------
 ---- LOOK AND FEEL ----
@@ -152,11 +141,6 @@ hl.config({
     },
 })
 
-hl.device({
-    name = "epic-mouse-v1",
-    sensitivity = -0.5,
-})
-
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
@@ -171,13 +155,11 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("swaync-client -t -sw"))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("power-menu"))
 hl.bind(mainMod .. " + T", hl.dsp.layout("togglesplit")) -- dwindle only
--- hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("kitty --class clipse -e clipse"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("systemctl suspend"))
-hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
 
 -- Swap focused window with neighbor
--- NOTE: verify hl.dsp.window.swap(...) against the LSP stubs; not in the official example file.
 hl.bind("SUPER + CTRL + h",    hl.dsp.window.swap({ direction = "l" }))
 hl.bind("SUPER + CTRL + l",    hl.dsp.window.swap({ direction = "r" }))
 hl.bind("SUPER + CTRL + up",   hl.dsp.window.swap({ direction = "u" }))
@@ -206,27 +188,35 @@ hl.bind("CTRL + F9", hl.dsp.exec_cmd("pkill -INT wf-recorder && notify-send \"Re
 -- Night light toggle
 hl.bind(mainMod .. " + F6", hl.dsp.exec_cmd("pkill wlsunset || wlsunset -t 4000 -T 6500"))
 
--- Move focus (vim keys)
+-- Move focus between windows (vim keys, crosses monitors at the edge)
 hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + k", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "down" }))
 
--- Workspaces 1-10
+-- Monitors
+-- Super+.  : focus + cursor to the next monitor (left to right, wraps around)
+-- Super+,  : push the focused window to the next monitor (press again to bring it back)
+hl.bind(mainMod .. " + period", hl.dsp.exec_cmd(bin .. "nextmon"))
+hl.bind(mainMod .. " + comma",  hl.dsp.window.move({ monitor = "+1" }))
+
+-- Per-monitor workspaces (see ~/.local/bin/ws)
+-- Super+N        : workspace N on the focused monitor
+-- Super+Shift+N  : send window to workspace N on its current monitor
 for i = 1, 10 do
     local key = i % 10
-    hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd(bin .. "ws go " .. i))
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.exec_cmd(bin .. "ws move " .. i))
 end
+
+-- Scroll through workspaces on the focused monitor only
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "m-1" }))
 
 -- Scratchpad
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 hl.bind("SUPER + ALT + S", hl.dsp.window.move({ workspace = "e+0" }))
-
--- Scroll through workspaces
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
 -- Move/resize with mouse
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
@@ -276,9 +266,11 @@ hl.window_rule({
 })
 
 -- Nautilus
-hl.window_rule({ name = "nautilus-float", match = { class = "org.gnome.Nautilus" }, float = true })
-hl.window_rule({ name = "nautilus-size", match = { class = "^(org.gnome.Nautilus)$" }, size = "1013 579" })
-hl.window_rule({ name = "nautilus-move", match = { class = "^(org.gnome.Nautilus)$" }, move = "475 181" })
+hl.window_rule({
+    name = "nautilus",
+    match = { class = "^org.gnome.Nautilus$" },
+    float = true, size = "1013 579", move = "475 181",
+})
 
 -- Ignore maximize requests
 hl.window_rule({
@@ -301,20 +293,9 @@ hl.window_rule({
     no_focus = true,
 })
 
-hl.window_rule({
-  match = { class = "clipse" },
-  float = true,
-  size = "622 652",
-  center = true,
-})
-
 -- Transparency for all application windows
 hl.window_rule({
     name = "global-transparency",
     match = { class = ".*" },
     opacity = "0.93 override 0.90 override",
 })
-
--- layer rules (unused, kept commented as in the original)
--- hl.layer_rule({ name = "blur-swaync-control", match = { namespace = "swaync-control-center" }, blur = true })
--- hl.layer_rule({ name = "blur-swaync-notif", match = { namespace = "swaync-notification-window" }, blur = true })
