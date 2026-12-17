@@ -53,7 +53,7 @@ alias egrep="egrep --color=auto"
 
 # Safety nets (prompts for confirmation before destroying files)
 alias rm="rm -i"
-alias cp="cp -i"
+# alias cp="cp -i"
 alias mv="mv -i"
 
 # Listing shortcuts
